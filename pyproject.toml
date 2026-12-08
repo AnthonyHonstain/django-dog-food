@@ -7,21 +7,21 @@ authors = [
 ]
 readme = "README.md"
 requires-python = ">=3.13"
+dependencies = [
+    "django>=5.2.1,<6",
+    "gunicorn>=23.0.0,<24",
+    "psycopg2-binary>=2.9.10,<3",
+    "python-dotenv>=1.1.0,<2",
+]
 
-[tool.poetry]
-packages = [{include = "django_dog_food", from = "src"}]
+[dependency-groups]
+dev = [
+    "black>=25.1.0,<26",
+    "django-stubs>=5.2.0,<6",
+    "mypy>=1.15.0,<2",
+    "pytest>=8.3.5,<9",
+    "pytest-django>=4.11.1,<5",
+]
 
-[tool.poetry.dependencies]
-django = "^5.2.1"
-django-stubs = "^5.2.0"
-pytest-django = "^4.11.1"
-psycopg2-binary = "^2.9.10"
-pytest = "^8.3.5"
-black = "^25.1.0"
-mypy = "^1.15.0"
-gunicorn = "^23.0.0"
-python-dotenv = "^1.1.0"
-
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+[tool.uv]
+package = false

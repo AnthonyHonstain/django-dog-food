@@ -8,13 +8,12 @@ ENV PYTHONUNBUFFERED=1
 # Create work directory
 WORKDIR /app
 
-# Install Poetry
-RUN pip install poetry
-COPY pyproject.toml poetry.lock* /app/
+# Install only the locked runtime dependencies.
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /bin/uv
+ENV PATH="/app/.venv/bin:$PATH"
 
-# Install dependencies
-RUN poetry config virtualenvs.create false \
- && poetry install --no-root --only main
+COPY pyproject.toml uv.lock /app/
+RUN uv sync --locked --no-dev --no-cache --no-python-downloads
 
 # Copy remaining code
 COPY . /app/
@@ -25,4 +24,4 @@ EXPOSE 8002
 RUN python manage.py migrate
 
 # Run the app
-CMD ["poetry", "run", "gunicorn", "--bind", "0.0.0.0:8002", "dogfood.wsgi:application", "-w", "4", "--log-level", "debug", "--access-logfile", "-", "--error-logfile", "-"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8002", "dogfood.wsgi:application", "-w", "4", "--log-level", "debug", "--access-logfile", "-", "--error-logfile", "-"]
